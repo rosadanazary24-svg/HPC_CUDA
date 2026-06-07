@@ -1,0 +1,47 @@
+#!/bin/bash
+#PBS -N conv_cuda_exp
+#PBS -l nodes=1:ppn=1:gpus=1
+#PBS -l walltime=04:00:00
+#PBS -j oe
+
+cd "${PBS_O_WORKDIR:-$(pwd)}"
+
+module load cuda 2>/dev/null || true
+
+KERNEL=${KERNEL:-kernel25x25_random2.txt}
+IMAGE_DIR=${IMAGE_DIR:-images}
+
+mkdir -p results
+
+echo "CUDA experiment started at $(date)"
+echo "Working directory: ${PBS_O_WORKDIR:-$(pwd)}"
+echo "Kernel: $KERNEL"
+echo "Image directory: $IMAGE_DIR"
+
+run_case() {
+    image="$1"
+    partitions="$2"
+    block_x="$3"
+    block_y="$4"
+    base=$(basename "$image" .ppm)
+    output="results/${base}_cuda_p${partitions}_b${block_x}x${block_y}.ppm"
+
+    echo "============================================================"
+    echo "Image: $image"
+    echo "Partitions: $partitions"
+    echo "Block: ${block_x}x${block_y}"
+    echo "Output: $output"
+    ./cudaconvolution "$image" "$KERNEL" "$output" "$partitions" "$block_x" "$block_y"
+}
+
+for block in 8x8 16x16 32x8 32x16; do
+    block_x=${block%x*}
+    block_y=${block#*x}
+    run_case "$IMAGE_DIR/im01.ppm" 1 "$block_x" "$block_y"
+    run_case "$IMAGE_DIR/im02.ppm" 1 "$block_x" "$block_y"
+    run_case "$IMAGE_DIR/im03.ppm" 2 "$block_x" "$block_y"
+    run_case "$IMAGE_DIR/im04.ppm" 8 "$block_x" "$block_y"
+    run_case "$IMAGE_DIR/im05.ppm" 16 "$block_x" "$block_y"
+done
+
+echo "CUDA experiment finished at $(date)"

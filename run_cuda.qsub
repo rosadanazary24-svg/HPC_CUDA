@@ -1,0 +1,18 @@
+#!/bin/bash
+#PBS -N conv_cuda_run
+#PBS -l nodes=1:ppn=1:gpus=1
+#PBS -l walltime=01:00:00
+#PBS -j oe
+
+cd "${PBS_O_WORKDIR:-$(pwd)}"
+
+module load cuda 2>/dev/null || true
+
+IMAGE=${IMAGE:-images/im01.ppm}
+KERNEL=${KERNEL:-kernel25x25_random2.txt}
+OUTPUT=${OUTPUT:-result_cuda.ppm}
+PARTITIONS=${PARTITIONS:-1}
+BLOCK_X=${BLOCK_X:-16}
+BLOCK_Y=${BLOCK_Y:-16}
+
+./cudaconvolution "$IMAGE" "$KERNEL" "$OUTPUT" "$PARTITIONS" "$BLOCK_X" "$BLOCK_Y"
