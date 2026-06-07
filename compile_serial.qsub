@@ -1,9 +1,0 @@
-#!/bin/bash
-#PBS -N conv_serial_compile
-#PBS -l nodes=1:ppn=1
-#PBS -l walltime=00:10:00
-#PBS -j oe
-
-cd "${PBS_O_WORKDIR:-$(pwd)}"
-
-gcc -O3 convolution.c -o serialconvolution
